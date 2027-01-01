@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import DashboardShell from "@/components/dashboard/DashboardShell";
 
-export default async function DashboardLayout({ children }) {
+async function DashboardAuth({ children }) {
   const user = await getCurrentUser();
 
   if (!user) {
@@ -9,8 +11,16 @@ export default async function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="min-h-screen">
+    <DashboardShell user={user}>
       {children}
-    </div>
+    </DashboardShell>
+  );
+}
+
+export default function DashboardLayout({ children }) {
+  return (
+    <Suspense fallback={<div className="p-6">Memuat dashboard...</div>}>
+      <DashboardAuth>{children}</DashboardAuth>
+    </Suspense>
   );
 }

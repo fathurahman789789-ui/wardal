@@ -1,8 +1,16 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import DashboardContent from "@/components/dashboard/DashboardContent";
 
 export default function DashboardPage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-    </div>
+    <Suspense
+      fallback={
+        <div className="p-6">
+          Memuat data dashboard...
+        </div>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
   );
 }
