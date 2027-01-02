@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
 import {
   LayoutDashboard,
   Package,
@@ -14,6 +17,7 @@ import {
   X,
   ChevronRight,
 } from "lucide-react";
+
 import LogoutButton from "@/components/auth/LogoutButton";
 
 const navigation = [
@@ -21,33 +25,35 @@ const navigation = [
     label: "Dashboard",
     href: "/",
     icon: LayoutDashboard,
-    active: true,
   },
   {
     section: "OPERASIONAL",
   },
   {
     label: "Produk",
+    href: "/products",
     icon: Package,
-    disabled: true,
   },
   {
     label: "Kategori",
+    href: "/categories",
     icon: Tags,
-    disabled: true,
   },
   {
     label: "Transaksi",
+    href: "/sales",
     icon: ShoppingCart,
     disabled: true,
   },
   {
     label: "Riwayat Penjualan",
+    href: "/sales/history",
     icon: ReceiptText,
     disabled: true,
   },
   {
     label: "Stok",
+    href: "/stock",
     icon: Boxes,
     disabled: true,
   },
@@ -56,18 +62,30 @@ const navigation = [
   },
   {
     label: "Laporan",
+    href: "/reports",
     icon: BarChart3,
     disabled: true,
   },
   {
     label: "Pengguna",
+    href: "/users",
     icon: Users,
     disabled: true,
   },
 ];
 
 export default function DashboardShell({ user, children }) {
+  const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const currentPage =
+    navigation.find(
+      (item) =>
+        item.href &&
+        !item.disabled &&
+        (pathname === item.href ||
+          (item.href !== "/" && pathname.startsWith(`${item.href}/`)))
+    )?.label || "Dashboard";
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -82,12 +100,12 @@ export default function DashboardShell({ user, children }) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-200 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        } lg:translate-x-0`}
       >
         {/* Logo */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-6">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-700 text-lg font-bold text-white">
               W
@@ -113,7 +131,7 @@ export default function DashboardShell({ user, children }) {
         </div>
 
         {/* Navigasi */}
-        <nav className="flex-1 space-y-2 overflow-y-auto px-3 py-5">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
           {navigation.map((item, index) => {
             if (item.section) {
               return (
@@ -128,22 +146,22 @@ export default function DashboardShell({ user, children }) {
 
             const Icon = item.icon;
 
-            return (
-              <div
-                key={item.label}
-                className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm ${
-                  item.active
-                    ? "bg-blue-50 font-semibold text-blue-700"
-                    : item.disabled
-                    ? "cursor-not-allowed text-slate-400"
-                    : "text-slate-600 hover:bg-slate-50"
-                }`}
-                title={
-                  item.disabled
-                    ? "Modul belum tersedia"
-                    : item.label
-                }
-              >
+            const active =
+              !item.disabled &&
+              (pathname === item.href ||
+                (item.href !== "/" &&
+                  pathname.startsWith(`${item.href}/`)));
+
+            const menuClass = `flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors ${
+              active
+                ? "bg-blue-50 font-semibold text-blue-700"
+                : item.disabled
+                  ? "cursor-not-allowed text-slate-400"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+            }`;
+
+            const content = (
+              <>
                 <div className="flex items-center gap-3">
                   <Icon size={18} />
                   <span>{item.label}</span>
@@ -155,16 +173,39 @@ export default function DashboardShell({ user, children }) {
                   </span>
                 )}
 
-                {item.active && (
-                  <ChevronRight size={15} />
-                )}
-              </div>
+                {active && <ChevronRight size={15} />}
+              </>
+            );
+
+            if (item.disabled) {
+              return (
+                <div
+                  key={item.label}
+                  className={menuClass}
+                  title="Modul belum tersedia"
+                  aria-disabled="true"
+                >
+                  {content}
+                </div>
+              );
+            }
+
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={() => setSidebarOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={menuClass}
+              >
+                {content}
+              </Link>
             );
           })}
         </nav>
 
         {/* Informasi pengguna */}
-        <div className="border-t border-slate-200 p-4">
+        <div className="shrink-0 border-t border-slate-200 p-4">
           <div className="mb-3">
             <p className="truncate text-sm font-semibold text-slate-800">
               {user.full_name}
@@ -194,10 +235,10 @@ export default function DashboardShell({ user, children }) {
 
             <div>
               <p className="text-sm font-semibold text-slate-800">
-                Dashboard
+                {currentPage}
               </p>
               <p className="hidden text-xs text-slate-500 sm:block">
-                Ringkasan aktivitas toko
+                Wardal Point of Sale
               </p>
             </div>
           </div>
